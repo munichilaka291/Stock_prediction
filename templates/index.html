@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Price Prediction - Google Ridge Model</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="header-main">
+            <div class="header-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h1>Stock Price Prediction</h1>
+            <p class="subtitle">Powered by Google Ridge Regression Model</p>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="predict">
+                <i class="fas fa-magic"></i>
+                <span>Predict</span>
+            </button>
+            <button class="tab-btn" data-tab="dataset">
+                <i class="fas fa-database"></i>
+                <span>Dataset</span>
+            </button>
+        </div>
+
+        <!-- Prediction Tab -->
+        <div class="tab-content active" id="predict-tab">
+            <div class="card">
+                <form id="predictionForm" class="form" novalidate>
+                    <div class="form-intro">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Enter stock market data to get AI-powered price predictions</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date">
+                            <i class="fas fa-calendar-alt"></i>
+                            Date <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="date" id="date" name="date" required>
+                            <i class="fas fa-calendar input-icon"></i>
+                        </div>
+                        <span class="error-message" id="date-error"></span>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="open">
+                                <i class="fas fa-arrow-up"></i>
+                                Open Price <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" id="open" name="open" step="0.01" min="0" placeholder="0.00" required>
+                                <span class="input-suffix">$</span>
+                            </div>
+                            <span class="error-message" id="open-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="high">
+                                <i class="fas fa-arrow-trend-up"></i>
+                                High Price <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" id="high" name="high" step="0.01" min="0" placeholder="0.00" required>
+                                <span class="input-suffix">$</span>
+                            </div>
+                            <span class="error-message" id="high-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="low">
+                                <i class="fas fa-arrow-trend-down"></i>
+                                Low Price <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" id="low" name="low" step="0.01" min="0" placeholder="0.00" required>
+                                <span class="input-suffix">$</span>
+                            </div>
+                            <span class="error-message" id="low-error"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="adj_close">
+                                <i class="fas fa-dollar-sign"></i>
+                                Adj Close Price <span class="required">*</span>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="number" id="adj_close" name="adj_close" step="0.01" min="0" placeholder="0.00" required>
+                                <span class="input-suffix">$</span>
+                            </div>
+                            <span class="error-message" id="adj_close-error"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="volume">
+                            <i class="fas fa-chart-bar"></i>
+                            Volume <span class="required">*</span>
+                        </label>
+                        <div class="input-wrapper">
+                            <input type="number" id="volume" name="volume" step="1" min="0" placeholder="0" required>
+                            <i class="fas fa-hashtag input-icon"></i>
+                        </div>
+                        <span class="error-message" id="volume-error"></span>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-brain"></i>
+                        <span class="btn-text">Predict Price</span>
+                        <span class="btn-loader" id="btnLoader" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </span>
+                    </button>
+                </form>
+
+                <div id="result" class="result-container" style="display: none;">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <i class="fas fa-check-circle"></i>
+                            <h2>Prediction Result</h2>
+                        </div>
+                        <div class="prediction-value">
+                            <span class="currency">$</span>
+                            <span id="predictionValue">0.00</span>
+                        </div>
+                        <div class="result-badge" id="resultBadge" style="display: none;">
+                            <span id="resultBadgeText"></span>
+                        </div>
+                    </div>
+                    <div class="chart-container" style="margin-top: 25px; height: 380px;">
+                        <canvas id="predictionResultChart"></canvas>
+                    </div>
+                </div>
+
+                <div id="error" class="error-container" style="display: none;">
+                    <div class="error-card">
+                        <i class="fas fa-exclamation-circle error-icon"></i>
+                        <span id="errorMessage"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dataset Tab -->
+        <div class="tab-content" id="dataset-tab">
+            <div class="card">
+                <div class="section-header">
+                    <h2>
+                        <i class="fas fa-database"></i>
+                        Google Stock Dataset
+                    </h2>
+                    <div class="dataset-controls">
+                        <a href="https://www.kaggle.com/datasets/varpit94/google-stock-data" target="_blank" class="btn-kaggle">
+                            <i class="fab fa-kaggle"></i>
+                            <span>Go to Kaggle Dataset</span>
+                        </a>
+                        <div class="control-group">
+                            <label for="datasetLimit">
+                                <i class="fas fa-list-ol"></i>
+                                Rows:
+                            </label>
+                            <input type="number" id="datasetLimit" value="50" min="10" max="500" step="10">
+                        </div>
+                        <button id="loadDatasetBtn" class="btn-secondary">
+                            <i class="fas fa-download"></i>
+                            <span>Load Data</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="info-banner">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Instructions:</strong> Click "Go to Kaggle Dataset" to download the CSV file, then place it in the project root directory (same folder as app.py), and click "Load Data".
+                    </div>
+                </div>
+                <div id="datasetError" class="error-container" style="display: none;">
+                    <div class="error-card">
+                        <i class="fas fa-exclamation-triangle error-icon"></i>
+                        <div id="datasetErrorMessage" style="flex: 1;"></div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="datasetTable" class="data-table">
+                        <thead id="datasetTableHead"></thead>
+                        <tbody id="datasetTableBody">
+                            <tr>
+                                <td colspan="10" style="text-align: center; padding: 40px; color: #64748b;">
+                                    <p style="font-size: 1.1rem; margin-bottom: 10px;">📊 No Dataset Loaded</p>
+                                    <p>Click "Load Data" to load the dataset, or download it from Kaggle first.</p>
+                                    <p style="margin-top: 15px;">
+                                        <a href="https://www.kaggle.com/datasets/varpit94/google-stock-data" target="_blank" 
+                                           style="color: #6366f1; text-decoration: underline; font-weight: 600;">
+                                            Download Dataset from Kaggle
+                                        </a>
+                                    </p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="datasetLoading" class="loading" style="display: none;">Loading dataset...</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
